@@ -1,0 +1,76 @@
+/**
+ * The exact header set used by clinicflow for its public prescription (Rx)
+ * portal routes. Kept byte-for-byte identical so the portal behaviour does
+ * not change when it is migrated onto this middleware.
+ *
+ * @see clinicflow/src/server/static.ts
+ */
+export const RX_SECURITY_HEADERS = Object.freeze({
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Cache-Control": "no-store",
+});
+export const DEFAULT_CONTENT_SECURITY_POLICY = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "img-src 'self' data: https:",
+    "style-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
+    "connect-src 'self'",
+    "font-src 'self' data:",
+].join("; ");
+/**
+ * Baseline header set for JSON APIs. Apps that only need the clinicflow Rx
+ * behaviour should pass `RX_SECURITY_HEADERS` as `headers` instead.
+ */
+export const DEFAULT_SECURITY_HEADERS = Object.freeze({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": DEFAULT_CONTENT_SECURITY_POLICY,
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+});
+/**
+ * Merge the option layers into the final header record.
+ */
+export function resolveSecurityHeaders(options = {}) {
+    const base = options.headers ?? DEFAULT_SECURITY_HEADERS;
+    const merged = { ...base, ...(options.overrides ?? {}) };
+    if (options.contentSecurityPolicy === false) {
+        delete merged["Content-Security-Policy"];
+    }
+    else if (typeof options.contentSecurityPolicy === "string") {
+        merged["Content-Security-Policy"] = options.contentSecurityPolicy;
+    }
+    return merged;
+}
+/**
+ * Apply a header record to a Hono context. Equivalent to clinicflow's
+ * `applyRxSecurityHeaders`.
+ */
+export function applySecurityHeaders(c, headers) {
+    for (const [key, value] of Object.entries(headers)) {
+        c.header(key, value);
+    }
+}
+/**
+ * Middleware that sets security headers on every (non-excluded) response.
+ */
+export function createSecurityHeaders(options = {}) {
+    const headers = resolveSecurityHeaders(options);
+    return async (c, next) => {
+        if (options.exclude?.(c.req.path)) {
+            return next();
+        }
+        applySecurityHeaders(c, headers);
+        await next();
+    };
+}
+//# sourceMappingURL=security-headers.js.map
