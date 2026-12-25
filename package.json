@@ -1,0 +1,58 @@
+{
+  "name": "@veillelabs/hono-kit",
+  "version": "0.1.0",
+  "description": "Reusable Hono middleware kit: zod request validation, sliding-window rate limiting, structured logging, security headers and webhook signature verification.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Veille Labs",
+  "keywords": [
+    "hono",
+    "middleware",
+    "zod",
+    "validation",
+    "rate-limit",
+    "webhook",
+    "hmac",
+    "pino"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "hono": ">=4.11.2 <5"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.2",
+    "hono-pino": "^0.10.3",
+    "hono-rate-limiter": "^0.5.5",
+    "pino": "^10.4.0",
+    "standardwebhooks": "^1.4.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "hono": "^4.13.28",
+    "typescript": "^5.8.2"
+  }
+}
