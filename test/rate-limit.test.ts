@@ -108,3 +108,20 @@ describe("hono-kit rate limiting", () => {
     assert.deepEqual(await local.json(), { ip: "local" });
   });
 });
+
+it("keeps hits at epoch zero when pruning and expires at the exact window boundary", () => {
+  let clock = 0;
+  const limiter = createSlidingWindowLimiter({
+    maxRequests: 1, maxKeys: 1, windowMs: 1500, now: () => clock,
+  });
+  limiter.check("first");
+  limiter.check("second");
+  clock = 499;
+  assert.deepEqual(limiter.check("first"), {
+    allowed: false, remaining: 0, retryAfterSeconds: 2, resetAt: 1500, limit: 1,
+  });
+  clock = 500;
+  assert.equal(limiter.check("second").allowed, false);
+  clock = 1500;
+  assert.equal(limiter.check("first").allowed, true);
+});

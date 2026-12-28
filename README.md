@@ -1,7 +1,5 @@
 # @veillelabs/hono-kit
 
-# @veillelabs/hono-kit
-
 Reusable HTTP middleware for the Veille Labs Hono app portfolio: **request
 validation, rate limiting, structured logging, security headers and webhook
 signature verification** — one dependency instead of the same hand-rolled code
@@ -15,8 +13,13 @@ sibling repos (`clinicflow`, `scopelock`, `hookledger`, `revpulse`, `payparity`,
 
 ## Install
 
+The install command below pins a GitHub snapshot with compiled files. It does
+not include changes made after that commit. To test the current checkout, run
+`npm ci && npm run build && npm pack` here, then install the resulting tarball
+in your project.
+
 ```bash
-npm install @veillelabs/hono-kit zod
+npm install https://codeload.github.com/CVamsi27/hono-kit/tar.gz/59ec7687e57aa0aadf4ecf8665ab301907fea57a zod
 ```
 
 `hono` is a peer dependency (`>=4.11.2 <5`).
@@ -406,7 +409,7 @@ client. Adoption is the same four steps in each of them.
 **1. Install and bump hono.**
 
 ```bash
-npm install @veillelabs/hono-kit zod
+npm install https://codeload.github.com/CVamsi27/hono-kit/tar.gz/59ec7687e57aa0aadf4ecf8665ab301907fea57a zod
 npm install hono@^4.13.28
 ```
 
