@@ -41,7 +41,7 @@ export function createSlidingWindowLimiter(options) {
             if (buckets.size > maxKeys) {
                 for (const [bucketKey, timestamps] of buckets) {
                     const last = timestamps[timestamps.length - 1];
-                    if (!last || last <= cutoff) {
+                    if (last === undefined || last <= cutoff) {
                         buckets.delete(bucketKey);
                     }
                 }
